@@ -41,24 +41,24 @@ export default function Page() {
   return (
     <div className="container mx-auto px-4 py-12 md:py-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
       <div className="max-w-5xl mx-auto text-center mb-12">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400 text-sm font-semibold mb-6">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-sm font-semibold mb-6">
           <PenTool className="w-4 h-4" />
           Pre-Publish Validator
         </div>
-        <h1 className="text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-4">
+        <h1 className="text-4xl md:text-5xl font-extrabold text-foreground tracking-tight mb-4">
           Manual SEO Check
         </h1>
-        <p className="text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
+        <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
           Drafting new content? Validate your SEO strategy before you hit publish. 
           Manually input titles and descriptions to ensure they meet standards.
         </p>
       </div>
 
       <div className="flex flex-col lg:flex-row gap-8 max-w-6xl mx-auto">
-        <Card className="flex-1 border-slate-200 dark:border-slate-800 shadow-xl dark:shadow-2xl bg-white dark:bg-slate-950 overflow-hidden relative">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <Card className="flex-1 border-border shadow-xl dark:shadow-2xl bg-card overflow-hidden relative">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-3xl pointer-events-none"></div>
           
-          <CardHeader className="border-b border-slate-100 dark:border-slate-800/50 bg-slate-50/50 dark:bg-slate-900/20 pb-6">
+          <CardHeader className="border-b border-border/50 bg-muted/50 pb-6">
             <CardTitle className="text-2xl font-bold flex items-center gap-2">
               Optimization Editor
             </CardTitle>
@@ -68,17 +68,17 @@ export default function Page() {
           </CardHeader>
           
           <CardContent className="pt-6">
-            <div className="mb-6 space-y-3 bg-indigo-50/50 dark:bg-indigo-900/10 p-4 rounded-xl border border-indigo-100 dark:border-indigo-900/30">
-              <label className="flex items-center gap-2 text-sm font-bold text-indigo-900 dark:text-indigo-300">
+            <div className="mb-6 space-y-3 bg-primary/5 p-4 rounded-xl border border-primary/20">
+              <label className="flex items-center gap-2 text-sm font-bold text-primary">
                 <Keyboard className="w-4 h-4" /> Focus Keyword (Optional)
               </label>
               <input
                 value={keyword}
                 placeholder="e.g. Next.js SEO"
                 onChange={(e) => setKeyword(e.target.value)}
-                className="w-full p-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 focus:ring-2 focus:ring-indigo-500 outline-none transition-all shadow-sm font-medium text-slate-900 dark:text-slate-100"
+                className="w-full p-3 rounded-lg border border-input bg-background focus:ring-2 focus:ring-primary outline-none transition-all shadow-sm font-medium text-foreground"
               />
-              <p className="text-xs text-indigo-600/70 dark:text-indigo-400/70 font-medium">
+              <p className="text-xs text-primary/70 font-medium">
                 Add a target keyword to check density in your title and description.
               </p>
             </div>
@@ -102,11 +102,11 @@ export default function Page() {
             {(title || description) ? (
               <RadialChart seoPercentage={seopercentage} />
             ) : (
-              <div className="bg-slate-50 dark:bg-slate-900/50 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl p-8 text-center h-[350px] flex flex-col items-center justify-center text-slate-500 dark:text-slate-400 shadow-sm">
-                <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-4">
-                  <PenTool className="w-8 h-8 text-slate-400 dark:text-slate-500" />
+              <div className="bg-muted/50 border border-dashed border-border rounded-xl p-8 text-center h-[350px] flex flex-col items-center justify-center text-muted-foreground shadow-sm">
+                <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
+                  <PenTool className="w-8 h-8 text-muted-foreground" />
                 </div>
-                <p className="font-bold text-slate-900 dark:text-slate-100 text-lg">Scorecard</p>
+                <p className="font-bold text-foreground text-lg">Scorecard</p>
                 <p className="text-sm mt-2">Start typing a title or description to see your SEO score.</p>
               </div>
             )}

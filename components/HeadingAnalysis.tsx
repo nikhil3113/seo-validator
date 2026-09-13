@@ -26,12 +26,12 @@ const TAG_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
 };
 
 const TAG_COLORS: Record<string, string> = {
-  h1: "bg-purple-100 text-purple-700 border-purple-200 dark:bg-purple-900/30 dark:text-purple-400 dark:border-purple-900/50",
-  h2: "bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-400 dark:border-blue-900/50",
-  h3: "bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400 dark:border-emerald-900/50",
-  h4: "bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-400 dark:border-amber-900/50",
-  h5: "bg-orange-100 text-orange-700 border-orange-200 dark:bg-orange-900/30 dark:text-orange-400 dark:border-orange-900/50",
-  h6: "bg-rose-100 text-rose-700 border-rose-200 dark:bg-rose-900/30 dark:text-rose-400 dark:border-rose-900/50",
+  h1: "bg-cat-teal/10 text-cat-teal border-cat-teal/20",
+  h2: "bg-primary/10 text-primary border-primary/20",
+  h3: "bg-cat-emerald/10 text-cat-emerald border-cat-emerald/20",
+  h4: "bg-warning/10 text-warning border-warning/20",
+  h5: "bg-cat-orange/10 text-cat-orange border-cat-orange/20",
+  h6: "bg-cat-rose/10 text-cat-rose border-cat-rose/20",
 };
 
 const TAG_INDENT: Record<string, number> = {
@@ -48,9 +48,9 @@ interface HeadingAnalysisProps {
 }
 
 function IssueIcon({ severity }: { severity: string }) {
-  if (severity === "error") return <AlertTriangle className="w-4 h-4 text-red-500 shrink-0" />;
-  if (severity === "warning") return <Info className="w-4 h-4 text-amber-500 shrink-0" />;
-  return <CheckCircle2 className="w-4 h-4 text-green-500 shrink-0" />;
+  if (severity === "error") return <AlertTriangle className="w-4 h-4 text-destructive shrink-0" />;
+  if (severity === "warning") return <Info className="w-4 h-4 text-warning shrink-0" />;
+  return <CheckCircle2 className="w-4 h-4 text-success shrink-0" />;
 }
 
 export default function HeadingAnalysis({ headings }: HeadingAnalysisProps) {
@@ -86,10 +86,10 @@ export default function HeadingAnalysis({ headings }: HeadingAnalysisProps) {
         {analysis.issues.map((issue, i) => {
           const bgClass =
             issue.severity === "error"
-              ? "bg-red-50 border-red-200 dark:bg-red-950/20 dark:border-red-900/30"
+              ? "bg-destructive/5 border-destructive/20"
               : issue.severity === "warning"
-                ? "bg-amber-50 border-amber-200 dark:bg-amber-950/20 dark:border-amber-900/30"
-                : "bg-green-50 border-green-200 dark:bg-green-950/20 dark:border-green-900/30";
+                ? "bg-warning/5 border-warning/20"
+                : "bg-success/5 border-success/20";
 
           return (
             <div
@@ -100,7 +100,7 @@ export default function HeadingAnalysis({ headings }: HeadingAnalysisProps) {
               )}
             >
               <IssueIcon severity={issue.severity} />
-              <span className="text-slate-700 dark:text-slate-300 leading-relaxed">
+              <span className="text-muted-foreground leading-relaxed">
                 {issue.message}
               </span>
             </div>
@@ -110,8 +110,8 @@ export default function HeadingAnalysis({ headings }: HeadingAnalysisProps) {
 
       {/* Heading Hierarchy Tree */}
       {headings.length > 0 && (
-        <div className="bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-          <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-2">
+        <div className="bg-muted/50 border border-border rounded-xl p-4">
+          <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3 flex items-center gap-2">
             <ListTree className="w-3.5 h-3.5" />
             Heading Hierarchy
           </h4>
@@ -132,8 +132,8 @@ export default function HeadingAnalysis({ headings }: HeadingAnalysisProps) {
                   >
                     {h.tag}
                   </span>
-                  <span className="text-slate-700 dark:text-slate-300 break-all leading-snug">
-                    {h.text || <span className="italic text-slate-400">empty heading</span>}
+                  <span className="text-muted-foreground break-all leading-snug">
+                    {h.text || <span className="italic text-muted-foreground/60">empty heading</span>}
                   </span>
                 </li>
               );

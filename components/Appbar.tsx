@@ -13,7 +13,7 @@ export default async function Appbar() {
   return (
     <div className="flex justify-between items-center p-7 shadow-sm">
       <Link href="/">
-        <h2 className="text-xl text-blue-500 font-semibold">Seo Validator</h2>
+        <h2 className="text-xl text-primary font-semibold">Seo Validator</h2>
       </Link>
       <div className="flex gap-5 items-center ">
         <ModeToggle />

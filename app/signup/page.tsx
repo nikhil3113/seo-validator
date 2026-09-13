@@ -38,7 +38,7 @@ export default function Signup() {
           </button>
         </CardContent>
         <CardFooter className="flex justify-center">
-            Already have an account? <Link href="/signin" className="ml-2 underline underline-offset-1 text-blue-700"> Signin</Link>
+            Already have an account? <Link href="/signin" className="ml-2 underline underline-offset-1 text-primary"> Signin</Link>
         </CardFooter>
       </Card>
     </div>

@@ -49,6 +49,34 @@ const config: Config = {
   				'3': 'hsl(var(--chart-3))',
   				'4': 'hsl(var(--chart-4))',
   				'5': 'hsl(var(--chart-5))'
+  			},
+  			success: {
+  				DEFAULT: 'hsl(var(--success))',
+  				foreground: 'hsl(var(--success-foreground))'
+  			},
+  			warning: {
+  				DEFAULT: 'hsl(var(--warning))',
+  				foreground: 'hsl(var(--warning-foreground))'
+  			},
+  			inverse: {
+  				DEFAULT: 'hsl(var(--inverse))',
+  				foreground: 'hsl(var(--inverse-foreground))',
+  				muted: 'hsl(var(--inverse-muted))',
+  				'muted-foreground': 'hsl(var(--inverse-muted-foreground))',
+  				accent: 'hsl(var(--inverse-accent))'
+  			},
+  			cat: {
+  				teal: 'hsl(var(--cat-teal))',
+  				emerald: 'hsl(var(--cat-emerald))',
+  				orange: 'hsl(var(--cat-orange))',
+  				rose: 'hsl(var(--cat-rose))',
+  				pink: 'hsl(var(--cat-pink))'
+  			},
+  			serp: {
+  				title: 'hsl(var(--serp-title))',
+  				url: 'hsl(var(--serp-url))',
+  				link: 'hsl(var(--serp-link))',
+  				text: 'hsl(var(--serp-text))'
   			}
   		},
   		borderRadius: {

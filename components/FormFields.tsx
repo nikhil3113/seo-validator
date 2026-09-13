@@ -48,7 +48,7 @@ const FormFields = <T extends FieldValues>({
               ) : (
                 <Input
                   {...field}
-                  className="dark:border-gray-600"
+                  className="border-input"
                   placeholder={placeholder}
                   type={type}
                   aria-invalid={!!fieldState.error}

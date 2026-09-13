@@ -28,7 +28,7 @@ body {
     --muted-foreground: 240 3.8% 46.1%;
     --accent: 240 4.8% 95.9%;
     --accent-foreground: 240 5.9% 10%;
-    --destructive: 0 84.2% 60.2%;
+    --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 98%;
     --border: 240 5.9% 90%;
     --input: 240 5.9% 90%;
@@ -38,6 +38,24 @@ body {
     --chart-3: 197 37% 24%;
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
+    --success: 142 71% 45%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+    --inverse: 222 47% 11%;
+    --inverse-foreground: 0 0% 100%;
+    --inverse-muted: 217 33% 17%;
+    --inverse-muted-foreground: 213 27% 84%;
+    --inverse-accent: 213 94% 68%;
+    --cat-teal: 174 84% 32%;
+    --cat-emerald: 160 84% 30%;
+    --cat-orange: 20 90% 48%;
+    --cat-rose: 347 77% 50%;
+    --cat-pink: 330 81% 60%;
+    --serp-title: 220 6% 13%;
+    --serp-url: 213 6% 32%;
+    --serp-link: 245 86% 36%;
+    --serp-text: 213 6% 32%;
     --radius: 0.5rem;
   }
   .dark {
@@ -47,7 +65,7 @@ body {
     --card-foreground: 0 0% 98%;
     --popover: 240 10% 3.9%;
     --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
+    --primary: 217 91% 60%;
     --primary-foreground: 240 5.9% 10%;
     --secondary: 240 3.7% 15.9%;
     --secondary-foreground: 0 0% 98%;
@@ -55,7 +73,7 @@ body {
     --muted-foreground: 240 5% 64.9%;
     --accent: 240 3.7% 15.9%;
     --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
+    --destructive: 0 91% 71%;
     --destructive-foreground: 0 0% 98%;
     --border: 240 3.7% 15.9%;
     --input: 240 3.7% 15.9%;
@@ -65,6 +83,18 @@ body {
     --chart-3: 30 80% 55%;
     --chart-4: 280 65% 60%;
     --chart-5: 340 75% 55%;
+    --success: 142 69% 58%;
+    --warning: 43 96% 56%;
+    --inverse: 222 84% 5%;
+    --cat-teal: 172 66% 50%;
+    --cat-emerald: 158 64% 52%;
+    --cat-orange: 27 96% 61%;
+    --cat-rose: 351 95% 71%;
+    --cat-pink: 329 86% 70%;
+    --serp-title: 213 27% 84%;
+    --serp-url: 215 20% 65%;
+    --serp-link: 217 89% 76%;
+    --serp-text: 213 7% 76%;
   }
 }
 

@@ -41,7 +41,7 @@ export default function Signin() {
           Don&apos;t have an account?{" "}
           <Link
             href="/signup"
-            className="ml-2 underline underline-offset-1 text-blue-700"
+            className="ml-2 underline underline-offset-1 text-primary"
           >
             {" "}
             Signup
