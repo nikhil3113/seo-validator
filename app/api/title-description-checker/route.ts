@@ -1,59 +1,58 @@
 import { NextRequest, NextResponse } from "next/server";
-import * as cheerio from "cheerio";
+import { fetchPageHtml, PageFetchError } from "@/lib/fetch-page";
+import { extractPageMetadata } from "@/lib/metadata";
+import { UnsafeUrlError } from "@/lib/url-guard";
+
+export const runtime = "nodejs";
 
 export async function POST(req: NextRequest) {
+  let body: unknown;
   try {
-    const body = await req.json();
-    const { url } = body;
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ message: "Invalid JSON body" }, { status: 400 });
+  }
 
-    if (!url || typeof url !== "string") {
-      return NextResponse.json(
-        { message: "Invalid URL provided" },
-        { status: 400 },
-      );
-    }
+  const url =
+    typeof body === "object" && body !== null && "url" in body
+      ? (body as { url?: unknown }).url
+      : undefined;
 
-    const response = await fetch(url);
-    if (!response.ok) {
-      return NextResponse.json(
-        { message: "Failed to fetch the URL" },
-        { status: response.status },
-      );
-    }
-
-    const html = await response.text();
-
-    const $ = cheerio.load(html);
-
-    const title = $("title").text();
-    const description =
-      $('meta[property="og:description"]').attr("content") ||
-      $('meta[name="description"]').attr("content");
-    const canonicalLink = $('link[rel="canonical"]').attr("href");
-    const bodyWordCount = $("body")
-      .text()
-      .replace(/\s+/g, " ")
-      .trim()
-      .split(" ")
-      .filter((word) => word.length > 0).length;
-
-    const headings: { tag: string; text: string }[] = [];
-    $("h1, h2, h3, h4, h5, h6").each((_, el) => {
-      headings.push({
-        tag: ($(el).prop("tagName") as string).toLowerCase(),
-        text: $(el).text().trim(),
-      });
-    });
-
+  if (typeof url !== "string" || url.trim() === "") {
     return NextResponse.json(
-      { title, description, canonicalLink, bodyWordCount, headings },
-      { status: 200 },
+      { message: "Invalid URL provided" },
+      { status: 400 }
     );
+  }
+
+  try {
+    const page = await fetchPageHtml(url.trim());
+    return NextResponse.json(extractPageMetadata(page.html), { status: 200 });
   } catch (error) {
-    console.log(error);
+    if (error instanceof UnsafeUrlError) {
+      return NextResponse.json({ message: error.message }, { status: 400 });
+    }
+
+    if (error instanceof PageFetchError) {
+      const status =
+        error.code === "timeout"
+          ? 504
+          : error.code === "too_large"
+            ? 413
+            : error.code === "unsupported_content"
+              ? 422
+              : 502;
+
+      return NextResponse.json({ message: error.message }, { status });
+    }
+
+    console.error(
+      "URL check failed:",
+      error instanceof Error ? error.message : "unknown error"
+    );
     return NextResponse.json(
       { message: "Internal Server Error" },
-      { status: 500 },
+      { status: 500 }
     );
   }
 }
