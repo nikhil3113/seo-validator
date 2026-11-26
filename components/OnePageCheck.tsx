@@ -12,7 +12,6 @@ import { useState } from "react";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import axios from "axios";
 import { Form } from "./ui/form";
 import FormFields from "./FormFields";
 import { Button } from "./ui/button";
@@ -66,14 +65,30 @@ export default function OnePageCheck({ generativeAi }: OnePageCheckProps) {
       setError("");
       setHasScanned(false);
       const url = values.url;
-      const response = await axios.post("/api/title-description-checker", {
-        url,
+      const response = await fetch("/api/title-description-checker", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ url }),
       });
-      setTitle(response.data.title);
-      setDescription(response.data.description);
-      setCanonicalLink(response.data.canonicalLink);
-      setBodyWordCount(response.data.bodyWordCount);
-      setHeadings(response.data.headings || []);
+
+      const data = (await response.json()) as {
+        message?: string;
+        title?: string;
+        description?: string;
+        canonicalLink?: string;
+        bodyWordCount?: number;
+        headings?: HeadingEntry[];
+      };
+
+      if (!response.ok) {
+        throw new Error(data.message ?? "Failed to fetch the URL");
+      }
+
+      setTitle(data.title ?? "");
+      setDescription(data.description ?? "");
+      setCanonicalLink(data.canonicalLink ?? "");
+      setBodyWordCount(data.bodyWordCount ?? 0);
+      setHeadings(data.headings ?? []);
       setHasScanned(true);
     } catch (error) {
       console.error(error);
