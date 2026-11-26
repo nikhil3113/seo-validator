@@ -6,7 +6,7 @@ import { SITE_DESCRIPTION } from "@/lib/site";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "SEO title, description & heading checker",
+  title: "SEO Validator — SEO title, description & heading checker",
   description: SITE_DESCRIPTION,
   path: "/",
 });

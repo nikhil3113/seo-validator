@@ -36,5 +36,7 @@ describe("buildPageMetadata", () => {
     expect(metadata.title).toBe("URL SEO Checker");
     expect(metadata.description).toBe("Analyze a live URL.");
     expect(metadata.alternates?.canonical).toBe("/url-check");
+    expect(metadata.openGraph?.siteName).toBe(SITE_NAME);
+    expect(metadata.openGraph).toMatchObject({ type: "website" });
   });
 });

@@ -52,6 +52,8 @@ export function buildPageMetadata({
     description,
     alternates: { canonical: path },
     openGraph: {
+      type: "website",
+      siteName: SITE_NAME,
       title,
       description,
       url: path,
