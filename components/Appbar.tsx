@@ -1,13 +1,5 @@
 import Link from "next/link";
-import { getServerSession } from "next-auth";
-import { NEXT_AUTH } from "@/lib/auth";
-// import UserMenu from "./UserMenu";
 import { ModeToggle } from "./ModeToggle";
-
-async function getUser() {
-  const session = await getServerSession(NEXT_AUTH);
-  return session;
-}
 
 export default async function Appbar() {
   return (
