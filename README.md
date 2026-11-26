@@ -25,13 +25,12 @@ Gemini.
 - Cheerio for server-side HTML parsing
 - Google Gemini via `@google/generative-ai`
 - Vitest for unit tests
-- Optional: NextAuth + Prisma + MongoDB (scaffolding only; no feature requires
-  an account today)
 
 ## Requirements
 
 - Node.js 20.9 or newer (CI uses Node 22)
 - npm (the repository uses `package-lock.json`)
+- No database or OAuth setup is required.
 
 ## Getting started
 
@@ -63,16 +62,8 @@ Gemini.
 | Name | Required | Purpose |
 |---|---|---|
 | `API_Key` | Only for AI suggestions | Google AI Studio API key |
-| `DATABASE_URL` | Only for auth | MongoDB connection string for the NextAuth Prisma adapter |
-| `GOOGLE_CLIENT_ID` | Only for auth | Google OAuth client ID |
-| `GOOGLE_CLIENT_SECRET` | Only for auth | Google OAuth client secret |
-| `NEXTAUTH_SECRET` | Only for auth | NextAuth signing secret |
-| `NEXTAUTH_URL` | Only for auth | Public origin, e.g. `http://localhost:3000` |
 | `NEXT_PUBLIC_SITE_URL` | Recommended | Canonical origin for metadata, sitemap, and robots |
 | `NEXT_PUBLIC_GA_ID` | Optional | Google Analytics 4 measurement ID |
-
-The sign-in and sign-up pages are scaffolding: no product feature checks a
-session yet. Leave the auth variables unset for an anonymous setup.
 
 ## Scripts
 
