@@ -1,119 +1,136 @@
 # SEO Validator
 
-## Overview
-SEO Validator is a tool designed to help you analyze and optimize meta titles and descriptions for improved search engine performance. It ensures your metadata adheres to SEO best practices and provides real-time feedback on keyword usage and character limits.
-
----
+Analyze the SEO metadata of any live URL, or draft and validate titles and
+descriptions before publishing. The app checks character limits, keyword
+usage, heading structure, canonical links, and body word count, previews the
+result in a SERP-style card, and can generate optimized metadata with Google
+Gemini.
 
 ## Features
-- **Title & Description Validation**:
-  - Ensures character limits are within recommended SEO ranges.
-  - Highlights areas where improvements can be made.
-- **Keyword Optimization**:
-  - Verifies optimal keyword usage in titles and descriptions.
-  - Provides suggestions to improve keyword placement.
-- **Real-Time Feedback**:
-  - Dynamic validation as you type.
-  - Highlights errors and successes with visual cues.
-- **Metadata Generation**:
-  - Automatically generates AI based SEO-friendly meta titles and descriptions.
-  - Includes recommendations for keyword integration.
 
----
+- **URL check** — fetch a public page and extract its title, meta description,
+  canonical link, body word count, and heading structure.
+- **Manual check** — write a title and description and get live character,
+  keyword, and SERP-preview feedback.
+- **Heading analysis** — H1 count, empty headings, and heading-level skips,
+  with a scored summary.
+- **AI suggestions** — generate a title and description with Gemini, then
+  apply either suggestion to the editor with one click.
+- **Dark mode** — system-aware theme toggle.
 
-## Tech Stack
-- **Frontend**:
-  - React.js (with Next.js)
-  - TypeScript
-  - Tailwind CSS
-- **Backend**:
-  - Next.js Server-Side Rendering (SSR)
-  - NextAuth for authentication
-- **State Management**:
-  - Recoil
+## Tech stack
 
----
+- Next.js 16 (App Router) + React 18 + TypeScript
+- Tailwind CSS + shadcn/ui primitives
+- Cheerio for server-side HTML parsing
+- Google Gemini via `@google/generative-ai`
+- Vitest for unit tests
+- Optional: NextAuth + Prisma + MongoDB (scaffolding only; no feature requires
+  an account today)
 
-## Installation
+## Requirements
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/your-username/seo-validator.git
-   cd seo-validator
-   ```
+- Node.js 20.9 or newer (CI uses Node 22)
+- npm (the repository uses `package-lock.json`)
 
-2. Install dependencies:
+## Getting started
+
+1. Clone the repository and install dependencies:
+
    ```bash
    npm install
-   # or
-   yarn install
    ```
 
-3. Set up environment variables:
-   Create a `.env` file in the root directory and configure the following:
-   ```env
-   NEXTAUTH_URL=http://localhost:3000
-   NEXTAUTH_SECRET=your_secret_key
-   GOOGLE_ANALYTICS_ID=G-XXXXXXX
+2. Create your environment file:
+
+   ```bash
+   cp .env.example .env
    ```
 
-4. Start the development server:
+   Set `API_Key` to a Google AI Studio key if you want AI suggestions. The
+   rest of the app works without it.
+
+3. Start the development server:
+
    ```bash
    npm run dev
-   # or
-   yarn dev
    ```
 
-5. Visit the application:
-   Open [http://localhost:3000](http://localhost:3000) in your browser.
+4. Open [http://localhost:3000](http://localhost:3000).
 
----
+## Environment variables
 
-## Usage
-1. **Manual Metadata Check**:
-   - Navigate to the **Manual Check** page.
-   - Enter your title and description.
-   - Review the character count and keyword optimization feedback.
+| Name | Required | Purpose |
+|---|---|---|
+| `API_Key` | Only for AI suggestions | Google AI Studio API key |
+| `DATABASE_URL` | Only for auth | MongoDB connection string for the NextAuth Prisma adapter |
+| `GOOGLE_CLIENT_ID` | Only for auth | Google OAuth client ID |
+| `GOOGLE_CLIENT_SECRET` | Only for auth | Google OAuth client secret |
+| `NEXTAUTH_SECRET` | Only for auth | NextAuth signing secret |
+| `NEXTAUTH_URL` | Only for auth | Public origin, e.g. `http://localhost:3000` |
 
-2. **URL Metadata Check**:
-   - Navigate to the **URL Check** page.
-   - Enter a URL to fetch and validate its metadata.
+The sign-in and sign-up pages are scaffolding: no product feature checks a
+session yet. Leave the auth variables unset for an anonymous setup.
 
-3. **Generate Metadata**:
-   - Use the "Generate Meta Data" button to create SEO-optimized titles and descriptions based on your input.
+## Scripts
 
----
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the development server |
+| `npm run build` | Production build |
+| `npm start` | Serve the production build |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run lint` | ESLint (flat config) |
+| `npm test` | Run the Vitest suite once |
+| `npm run test:watch` | Run Vitest in watch mode |
 
-## Development
+## Project structure
 
-### Scripts
-- `npm run dev`: Start the development server.
-- `npm run build`: Build the application for production.
-- `npm start`: Start the production server.
+```text
+app/
+  api/title-description-checker/  URL metadata endpoint
+  manual-check/                   Pre-publish editor
+  url-check/                      Live URL checker
+components/
+  OnePageCheck.tsx                URL form + result state
+  OnePageResult.tsx               SERP preview, title/description cards, AI panel
+  HeadingAnalysis.tsx             Heading report
+  ui/                             shadcn/ui primitives (generated)
+lib/
+  helper.ts                       Pure scoring and keyword logic + tests
+  generativeAi.ts                 Gemini server action
+  ai-input.ts                     AI input validation
+  ai-types.ts                     Shared AI result types
+  rate-limit.ts                   In-memory token bucket
+  fetch-page.ts                   SSRF-safe HTML fetcher
+  url-guard.ts                    URL/IP validation
+  metadata.ts                     Cheerio metadata extraction
+```
 
----
+## Testing and quality
+
+```bash
+npm run typecheck
+npm run lint
+npm test
+npm run build
+```
+
+All four run in CI on every push and pull request (see
+`.github/workflows/ci.yml`).
+
+## Deployment notes
+
+- The URL checker uses `node:dns`; deploy it on the Node.js runtime, not Edge.
+- The AI rate limiter is an in-memory token bucket. It is per instance and
+  resets on deploy. For multi-instance deployments, use a shared store or set
+  a spending quota on the Gemini key.
+- The URL checker rejects private and local addresses. It is not a general
+  purpose proxy.
+- `API_Key` is server-only. Never expose it with a `NEXT_PUBLIC_` prefix.
 
 ## Contributing
-Contributions are welcome! Please follow these steps:
-1. Fork the repository.
-2. Create a new branch for your feature or bugfix:
-   ```bash
-   git checkout -b feature/your-feature-name
-   ```
-3. Commit your changes:
-   ```bash
-   git commit -m "Add your message here"
-   ```
-4. Push to your branch:
-   ```bash
-   git push origin feature/your-feature-name
-   ```
-5. Create a pull request.
 
----
-
-## Future Scope
-Token based model
-
----
-
+1. Create a branch for your change.
+2. Run the four verification commands above.
+3. Open a pull request with a short description and screenshots for UI changes.
