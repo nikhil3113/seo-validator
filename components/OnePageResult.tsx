@@ -1,7 +1,6 @@
 import {
+  getKeywordUsage,
   isDescriptionSeoFriendly,
-  isKeywordDescriptionOptimal,
-  isKeywordTitleOptimal,
   isTitleSeoFriendly,
   SEO_LIMITS,
 } from "../lib/helper";
@@ -31,6 +30,50 @@ interface OnePageResultProps {
   aiContentLoading?: boolean;
   showExtras?: boolean;
   url?: string;
+}
+
+function KeywordStatusBadge({
+  text,
+  keyword,
+  type,
+}: {
+  text: string;
+  keyword: string;
+  type: "title" | "description";
+}) {
+  const usage = getKeywordUsage(text, keyword, type);
+
+  if (usage.status === "optimal") {
+    return (
+      <div className="flex items-center gap-1 text-success font-medium">
+        <Keyboard className="w-4 h-4" /> Keyword present ({usage.count})
+      </div>
+    );
+  }
+
+  if (usage.status === "overused") {
+    return (
+      <ToolTipComponent
+        text={`Keyword used ${usage.count} times; recommended ${usage.min}-${usage.max}`}
+      >
+        <div className="flex items-center gap-1 text-destructive font-medium">
+          <Keyboard className="w-4 h-4" /> Keyword overused ({usage.count})
+        </div>
+      </ToolTipComponent>
+    );
+  }
+
+  return (
+    <ToolTipComponent
+      text={`Recommended to use ${usage.min}-${usage.max} keyword${
+        usage.max === 1 ? "" : "s"
+      }`}
+    >
+      <div className="flex items-center gap-1 text-warning font-medium">
+        <Keyboard className="w-4 h-4" /> Missing keyword
+      </div>
+    </ToolTipComponent>
+  );
 }
 
 export default function OnePageResult({
@@ -149,15 +192,7 @@ export default function OnePageResult({
                 {keyword && (
                   <>
                     <span className="text-border px-1">|</span>
-                    {!isKeywordTitleOptimal(title, keyword) ? (
-                      <ToolTipComponent text="Recommended to add 1-2 keywords in title">
-                        <div className="flex items-center gap-1 text-warning font-medium"><Keyboard className="w-4 h-4" /> Missing keyword</div>
-                      </ToolTipComponent>
-                    ) : (
-                      <ToolTipComponent text="Keyword is optimal in title">
-                        <div className="flex items-center gap-1 text-success font-medium"><Keyboard className="w-4 h-4" /> Keyword present</div>
-                      </ToolTipComponent>
-                    )}
+                    <KeywordStatusBadge text={title} keyword={keyword} type="title" />
                   </>
                 )}
               </div>
@@ -216,15 +251,11 @@ export default function OnePageResult({
                 {keyword && (
                   <>
                     <span className="text-border px-1">|</span>
-                    {!isKeywordDescriptionOptimal(description, keyword) ? (
-                      <ToolTipComponent text="Recommended to add 1-3 keywords in Description">
-                        <div className="flex items-center gap-1 text-warning font-medium"><Keyboard className="w-4 h-4" /> Missing keyword</div>
-                      </ToolTipComponent>
-                    ) : (
-                      <ToolTipComponent text="Keyword is optimal in Description">
-                        <div className="flex items-center gap-1 text-success font-medium"><Keyboard className="w-4 h-4" /> Keyword present</div>
-                      </ToolTipComponent>
-                    )}
+                    <KeywordStatusBadge
+                      text={description}
+                      keyword={keyword}
+                      type="description"
+                    />
                   </>
                 )}
               </div>

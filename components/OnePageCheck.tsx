@@ -10,10 +10,10 @@ interface OnePageCheckProps {
   ) => Promise<AiResult>;
 }
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { Form } from "./ui/form";
 import FormFields from "./FormFields";
 import { Button } from "./ui/button";
@@ -62,6 +62,14 @@ export default function OnePageCheck({ generativeAi }: OnePageCheckProps) {
     },
   });
 
+  const keyword = useWatch({ control: form.control, name: "keyword" }) ?? "";
+  const url = useWatch({ control: form.control, name: "url" }) ?? "";
+
+  const headingAnalysis = useMemo(
+    () => (headings.length > 0 ? analyzeHeadings(headings) : null),
+    [headings]
+  );
+
   async function onSubmit(values: FormValues) {
     try {
       setLoading(true);
@@ -101,30 +109,19 @@ export default function OnePageCheck({ generativeAi }: OnePageCheckProps) {
     }
   }
 
-  const seopercentage = form.getValues().keyword
-    ? calculateOverallSeoPercentage(
-        title,
-        description,
-        form.getValues().keyword,
-        headings.length > 0 ? analyzeHeadings(headings).score : undefined
-      )
-    : calculateOverallSeoPercentage(
-        title,
-        description,
-        undefined,
-        headings.length > 0 ? analyzeHeadings(headings).score : undefined
-      );
+  const seopercentage = calculateOverallSeoPercentage(
+    title,
+    description,
+    keyword || undefined,
+    headingAnalysis?.score
+  );
 
   const handleGenerate = async () => {
     setAiContentLoading(true);
     setAiError("");
 
     try {
-      const response = await generativeAi(
-        title,
-        description,
-        form.getValues().keyword
-      );
+      const response = await generativeAi(title, description, keyword);
 
       if (response.ok) {
         setResult(response.suggestion);
@@ -239,11 +236,11 @@ export default function OnePageCheck({ generativeAi }: OnePageCheckProps) {
                   aiError={aiError}
                   setTitle={setTitle}
                   setDescription={setDescription}
-                  keyword={form.getValues().keyword}
+                  keyword={keyword || undefined}
                   handleGenerate={handleGenerate}
                   aiContentLoading={aiContentLoading}
                   showExtras={true}
-                  url={form.getValues().url}
+                  url={url}
                 />
               </div>
             )}
