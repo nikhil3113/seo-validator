@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import Appbar from "@/components/Appbar";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { Providers } from "./providers";
 import { ThemeProvider } from "@/components/theme-provider";
+import { buildRootMetadata } from "@/lib/seo";
+import StructuredData from "@/components/StructuredData";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -17,17 +18,15 @@ const geistMono = localFont({
   weight: "100 900",
 });
 
-export const metadata: Metadata = {
-  title: "Seo Validator",
-  description:
-    "A app for check the seo of your website - An SEO checker tool that helps you optimize your website for search engines.",
-};
+export const metadata = buildRootMetadata();
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const gaId = process.env.NEXT_PUBLIC_GA_ID;
+
   return (
     <html lang="en" suppressHydrationWarning>
       <body
@@ -42,8 +41,9 @@ export default function RootLayout({
           <Appbar />
           <Providers>{children}</Providers>
         </ThemeProvider>
+        <StructuredData />
+        {gaId ? <GoogleAnalytics gaId={gaId} /> : null}
       </body>
-      <GoogleAnalytics gaId="G-ZWBNL0KTC0" />
     </html>
   );
 }

@@ -68,6 +68,8 @@ Gemini.
 | `GOOGLE_CLIENT_SECRET` | Only for auth | Google OAuth client secret |
 | `NEXTAUTH_SECRET` | Only for auth | NextAuth signing secret |
 | `NEXTAUTH_URL` | Only for auth | Public origin, e.g. `http://localhost:3000` |
+| `NEXT_PUBLIC_SITE_URL` | Recommended | Canonical origin for metadata, sitemap, and robots |
+| `NEXT_PUBLIC_GA_ID` | Optional | Google Analytics 4 measurement ID |
 
 The sign-in and sign-up pages are scaffolding: no product feature checks a
 session yet. Leave the auth variables unset for an anonymous setup.
@@ -128,6 +130,9 @@ All four run in CI on every push and pull request (see
 - The URL checker rejects private and local addresses. It is not a general
   purpose proxy.
 - `API_Key` is server-only. Never expose it with a `NEXT_PUBLIC_` prefix.
+- Production must set `NEXT_PUBLIC_SITE_URL` (for example
+  `https://your-domain.com`); otherwise canonical URLs and the sitemap point
+  at `http://localhost:3000`.
 
 ## Contributing
 

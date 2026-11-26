@@ -44,6 +44,8 @@ considering a change complete.
 - Tests are colocated: `lib/foo.ts` + `lib/foo.test.ts`.
 - Server-only secrets stay unprefixed (`API_Key`). Values the browser needs
   must be `NEXT_PUBLIC_*` and safe to expose.
+- Exception: `app/opengraph-image.tsx` may use literal color values because
+  `ImageResponse` renders outside Tailwind's context.
 
 ## Guardrails
 
