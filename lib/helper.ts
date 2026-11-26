@@ -69,20 +69,6 @@ export function analyzeHeadings(headings: HeadingEntry[]): HeadingAnalysisResult
     prevLevel = level;
   }
 
-  const sortedLevels = headings
-    .map((h) => HEADING_LEVELS[h.tag as keyof typeof HEADING_LEVELS] ?? 0)
-    .filter((l) => l > 0);
-  for (let i = 1; i < sortedLevels.length; i++) {
-    if (sortedLevels[i] < sortedLevels[i - 1] && sortedLevels[i] < sortedLevels[i - 1] - 1) {
-      issues.push({
-        severity: "warning",
-        message: "Heading levels should not decrease by more than one level (e.g., H3 → H5).",
-      });
-      score -= 5;
-      break;
-    }
-  }
-
   if (issues.every((i) => i.severity === "success")) {
     issues.push({
       severity: "success",
@@ -97,7 +83,7 @@ export function analyzeHeadings(headings: HeadingEntry[]): HeadingAnalysisResult
 
 export const SEO_LIMITS = {
   title: { min: 50, max: 60 }, // Optimal SEO title character limits
-  description: { min: 150, max: 160 }, // Optimal SEO description character limits
+  description: { min: 120, max: 160 }, // Optimal SEO description character limits
 };
 
 export const isTitleSeoFriendly = (title: string) => {
@@ -120,31 +106,65 @@ export const Keywords_Limits = {
   description: { min: 1, max: 3 },
 };
 
-export const isKeywordTitleOptimal = (title: string, keyword: string) => {
-  if (!title || !keyword) return false;
+export type KeywordStatus = "missing" | "optimal" | "overused";
 
-  const keywordCount = (title.match(new RegExp(`\\b${keyword}\\b`, "gi")) || [])
-    .length;
+export interface KeywordUsage {
+  count: number;
+  status: KeywordStatus;
+  min: number;
+  max: number;
+}
 
-  const { min, max } = Keywords_Limits.title;
+const WORD_CHAR = "[\\p{L}\\p{N}_]";
+const MAX_KEYWORD_LENGTH = 200;
 
-  return keywordCount >= min && keywordCount <= max;
-};
+export function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * Counts whole-word, case-insensitive occurrences of `keyword` in `text`.
+ * The keyword is treated as a literal string, not a regular expression.
+ */
+export function countKeywordOccurrences(text: string, keyword: string): number {
+  const needle = keyword.trim();
+  if (!text || !needle || needle.length > MAX_KEYWORD_LENGTH) return 0;
+
+  const pattern = new RegExp(
+    `(?<!${WORD_CHAR})${escapeRegExp(needle)}(?!${WORD_CHAR})`,
+    "giu"
+  );
+
+  return Array.from(text.matchAll(pattern)).length;
+}
+
+export function getKeywordUsage(
+  text: string,
+  keyword: string,
+  type: "title" | "description"
+): KeywordUsage {
+  const limits = Keywords_Limits[type];
+  const count = countKeywordOccurrences(text, keyword);
+
+  const status: KeywordStatus =
+    count === 0
+      ? "missing"
+      : count > limits.max
+        ? "overused"
+        : count < limits.min
+          ? "missing"
+          : "optimal";
+
+  return { count, status, min: limits.min, max: limits.max };
+}
+
+export const isKeywordTitleOptimal = (title: string, keyword: string) =>
+  getKeywordUsage(title, keyword, "title").status === "optimal";
 
 export const isKeywordDescriptionOptimal = (
   description: string,
   keyword: string
-) => {
-  if (!description || !keyword) return false;
-
-  const keywordCount = (
-    description.match(new RegExp(`\\b${keyword}\\b`, "gi")) || []
-  ).length;
-
-  const { min, max } = Keywords_Limits.description;
-
-  return keywordCount >= min && keywordCount <= max;
-};
+) => getKeywordUsage(description, keyword, "description").status === "optimal";
 
 export const calculateOverallSeoPercentage = (
   title?: string,
@@ -152,69 +172,61 @@ export const calculateOverallSeoPercentage = (
   keyword?: string,
   headingScore?: number
 ) => {
-  const calculatePercentage = (text: string, type: "title" | "description") => {
+  const scoreLength = (text: string, type: "title" | "description") => {
     if (!text) return 0;
 
     const { min, max } = SEO_LIMITS[type];
+    const length = text.length;
 
-    if (text.length <= min) {
-      return Math.round((text.length / min) * 100);
-    } else if (text.length >= max) {
-      return Math.round(((max - Math.abs(text.length - max)) / max) * 100);
-    }
+    if (length < min) return Math.round((length / min) * 100);
+    if (length <= max) return 100;
 
-    return 100; // Within optimal range
+    // Linear decay from 100 at `max` to 0 at `2 * max`, never negative.
+    return Math.max(0, Math.round(((2 * max - length) / max) * 100));
   };
-  const checkKeywordUsage = (
+  const scoreKeyword = (
     text: string,
     keyword: string,
     type: "title" | "description"
   ) => {
-    if (!text || !keyword) return 0;
+    const { count, max } = getKeywordUsage(text, keyword, type);
 
-    const keywordCount = (
-      text.match(new RegExp(`\\b${keyword}\\b`, "gi")) || []
-    ).length;
-    const limits = type === "title" ? { min: 1, max: 2 } : { min: 1, max: 3 };
+    if (count === 0) return 0;
+    if (count <= max) return 100;
 
-    if (keywordCount < limits.min) {
-      return Math.round((keywordCount / limits.min) * 100);
-    } else if (keywordCount > limits.max) {
-      return Math.round(
-        ((limits.max - Math.abs(keywordCount - limits.max)) / limits.max) * 100
-      );
-    }
-
-    return 100; // Within optimal range
+    return Math.max(0, Math.round(((2 * max - count) / max) * 100));
   };
+
+  const normalizedKeyword = keyword?.trim();
 
   let totalScore = 0;
   let totalMetrics = 0;
 
   if (title) {
-    const titlePercentage = calculatePercentage(title, "title");
+    const titlePercentage = scoreLength(title, "title");
     totalScore += titlePercentage;
     totalMetrics++;
 
-    if (keyword) {
-      const keywordTitlePercentage = checkKeywordUsage(title, keyword, "title");
+    if (normalizedKeyword) {
+      const keywordTitlePercentage = scoreKeyword(
+        title,
+        normalizedKeyword,
+        "title"
+      );
       totalScore += keywordTitlePercentage;
       totalMetrics++;
     }
   }
 
   if (description) {
-    const descriptionPercentage = calculatePercentage(
-      description,
-      "description"
-    );
+    const descriptionPercentage = scoreLength(description, "description");
     totalScore += descriptionPercentage;
     totalMetrics++;
 
-    if (keyword) {
-      const keywordDescriptionPercentage = checkKeywordUsage(
+    if (normalizedKeyword) {
+      const keywordDescriptionPercentage = scoreKeyword(
         description,
-        keyword,
+        normalizedKeyword,
         "description"
       );
       totalScore += keywordDescriptionPercentage;
@@ -227,7 +239,7 @@ export const calculateOverallSeoPercentage = (
     totalMetrics++;
   }
 
-  if (totalMetrics === 0) return 0; // Avoid division by zero
+  if (totalMetrics === 0) return 0;
 
-  return Math.round(totalScore / totalMetrics);
+  return Math.max(0, Math.min(100, Math.round(totalScore / totalMetrics)));
 };
