@@ -9,8 +9,10 @@ import type { HeadingEntry } from "../lib/helper";
 
 import ToolTipComponent from "./ToolTipComponent";
 import HeadingAnalysis from "./HeadingAnalysis";
-import { Keyboard, TicketCheck, TicketX, Sparkles, Globe, Link as LinkIcon, FileText, Heading } from "lucide-react";
+import { Keyboard, TicketCheck, TicketX, Sparkles, Globe, Link as LinkIcon, FileText, Heading, AlertCircle } from "lucide-react";
 import { Button } from "./ui/button";
+import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
+import type { AiSuggestion } from "@/lib/ai-types";
 
 interface OnePageResultProps {
   title: string;
@@ -18,14 +20,14 @@ interface OnePageResultProps {
   canonicalLink?: string;
   bodyWordCount?: number;
   headings?: HeadingEntry[];
-  result?: string;
+  result?: AiSuggestion | null;
+  aiError?: string;
   setTitle?: (title: string) => void;
   setDescription?: (description: string) => void;
   keyword?: string | undefined;
   setKeyword?: (keyword: string) => void;
   showForm?: boolean;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  handleGenerate?: (values: any) => Promise<void>;
+  handleGenerate?: () => void | Promise<void>;
   aiContentLoading?: boolean;
   showExtras?: boolean;
   url?: string;
@@ -46,6 +48,7 @@ export default function OnePageResult({
   url,
   handleGenerate,
   aiContentLoading,
+  aiError,
 }: OnePageResultProps) {
   const recommendedTitleLength = SEO_LIMITS.title;
   const recommendedDescriptionLength = SEO_LIMITS.description;
@@ -282,8 +285,10 @@ export default function OnePageResult({
           {/* Generate Button & AI Result */}
           <div className="mt-8 space-y-6">
             <Button
-              onClick={handleGenerate}
-              disabled={aiContentLoading}
+              onClick={() => {
+                void handleGenerate?.();
+              }}
+              disabled={aiContentLoading || !handleGenerate}
               size="lg"
               className="w-full h-14 bg-foreground hover:bg-foreground/90 text-background font-bold rounded-xl transition duration-300 shadow-lg hover:shadow-xl hover:-translate-y-0.5"
             >
@@ -300,6 +305,14 @@ export default function OnePageResult({
               )}
             </Button>
 
+            {aiError && (
+              <Alert variant="destructive">
+                <AlertCircle className="h-4 w-4" />
+                <AlertTitle>AI generation failed</AlertTitle>
+                <AlertDescription>{aiError}</AlertDescription>
+              </Alert>
+            )}
+
             {result && (
               <div className="relative p-6 bg-inverse rounded-2xl border border-inverse-muted shadow-2xl overflow-hidden animate-in fade-in slide-in-from-bottom-4">
                 <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary to-cat-teal"></div>
@@ -314,15 +327,37 @@ export default function OnePageResult({
                   <div className="bg-inverse-muted/50 p-4 rounded-xl border border-inverse-muted/50 shadow-inner">
                     <p className="text-xs font-bold text-inverse-accent uppercase tracking-wider mb-2">Suggested Title</p>
                     <p className="text-inverse-foreground font-medium text-lg leading-snug">
-                      {result.split("**Description:**")[0].replace("**Title:**", "").trim()}
+                      {result.title}
                     </p>
+                    {setTitle && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="secondary"
+                        className="mt-3"
+                        onClick={() => setTitle(result.title)}
+                      >
+                        Use this title
+                      </Button>
+                    )}
                   </div>
 
                   <div className="bg-inverse-muted/50 p-4 rounded-xl border border-inverse-muted/50 shadow-inner">
                     <p className="text-xs font-bold text-inverse-accent uppercase tracking-wider mb-2">Suggested Description</p>
                     <p className="text-inverse-muted-foreground leading-relaxed">
-                      {result.split("**Description:**")[1]?.trim()}
+                      {result.description}
                     </p>
+                    {setDescription && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="secondary"
+                        className="mt-3"
+                        onClick={() => setDescription(result.description)}
+                      >
+                        Use this description
+                      </Button>
+                    )}
                   </div>
                 </div>
               </div>

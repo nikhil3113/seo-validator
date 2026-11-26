@@ -1,11 +1,13 @@
 "use client";
 
+import type { AiResult, AiSuggestion } from "@/lib/ai-types";
+
 interface OnePageCheckProps {
   generativeAi: (
     titleAI: string,
     descriptionAI: string,
     keywordAI?: string
-  ) => Promise<string>;
+  ) => Promise<AiResult>;
 }
 
 import { useState } from "react";
@@ -48,7 +50,8 @@ export default function OnePageCheck({ generativeAi }: OnePageCheckProps) {
   const [loading, setLoading] = useState(false);
   const [aiContentLoading, setAiContentLoading] = useState(false);
   const [error, setError] = useState("");
-  const [result, setResult] = useState("");
+  const [result, setResult] = useState<AiSuggestion | null>(null);
+  const [aiError, setAiError] = useState("");
   const [hasScanned, setHasScanned] = useState(false);
 
   const form = useForm<FormValues>({
@@ -112,16 +115,27 @@ export default function OnePageCheck({ generativeAi }: OnePageCheckProps) {
         headings.length > 0 ? analyzeHeadings(headings).score : undefined
       );
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const handleGenerate = async (values: FormValues) => {
+  const handleGenerate = async () => {
+    setAiContentLoading(true);
+    setAiError("");
+
     try {
-      setAiContentLoading(true);
-      const keyword = form.getValues().keyword;
-      const aiResult = await generativeAi(title, description, keyword);
-      setResult(aiResult);
-      setAiContentLoading(false);
-    } catch (error) {
-      console.error("Error generating content:", error);
+      const response = await generativeAi(
+        title,
+        description,
+        form.getValues().keyword
+      );
+
+      if (response.ok) {
+        setResult(response.suggestion);
+      } else {
+        setResult(null);
+        setAiError(response.error);
+      }
+    } catch {
+      setResult(null);
+      setAiError("Could not reach the AI service. Please try again.");
+    } finally {
       setAiContentLoading(false);
     }
   };
@@ -222,6 +236,7 @@ export default function OnePageCheck({ generativeAi }: OnePageCheckProps) {
                   bodyWordCount={bodyWordCount}
                   headings={headings}
                   result={result}
+                  aiError={aiError}
                   setTitle={setTitle}
                   setDescription={setDescription}
                   keyword={form.getValues().keyword}

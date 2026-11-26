@@ -13,27 +13,38 @@ import {
 } from "@/components/ui/card";
 import { generativeAi } from "@/lib/generativeAi";
 import { calculateOverallSeoPercentage } from "@/lib/helper";
+import type { AiSuggestion } from "@/lib/ai-types";
 import { useState } from "react";
 
 export default function Page() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [result, setResult] = useState("");
+  const [result, setResult] = useState<AiSuggestion | null>(null);
   const [keyword, setKeyword] = useState("");
   const [aiContentLoading, setAiContentLoading] = useState(false);
+  const [aiError, setAiError] = useState("");
   
   const seopercentage = keyword 
     ? calculateOverallSeoPercentage(title, description, keyword)
     : calculateOverallSeoPercentage(title, description);
 
   const handleGenerate = async () => {
+    setAiContentLoading(true);
+    setAiError("");
+
     try {
-      setAiContentLoading(true);
-      const generatedResult = await generativeAi(title, description, keyword);
-      setResult(generatedResult);
-      setAiContentLoading(false);
-    } catch (error) {
-      console.error("Error generating content:", error);
+      const response = await generativeAi(title, description, keyword);
+
+      if (response.ok) {
+        setResult(response.suggestion);
+      } else {
+        setResult(null);
+        setAiError(response.error);
+      }
+    } catch {
+      setResult(null);
+      setAiError("Could not reach the AI service. Please try again.");
+    } finally {
       setAiContentLoading(false);
     }
   };
@@ -92,6 +103,7 @@ export default function Page() {
               showForm={true}
               aiContentLoading={aiContentLoading}
               result={result}
+              aiError={aiError}
               handleGenerate={handleGenerate}
             />
           </CardContent>
