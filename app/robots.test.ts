@@ -11,7 +11,7 @@ describe("robots", () => {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/api/", "/signin", "/signup"],
+        disallow: ["/api/"],
       },
     ]);
   });

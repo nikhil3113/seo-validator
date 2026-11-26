@@ -2,7 +2,6 @@ import localFont from "next/font/local";
 import "./globals.css";
 import Appbar from "@/components/Appbar";
 import { GoogleAnalytics } from "@next/third-parties/google";
-import { Providers } from "./providers";
 import { ThemeProvider } from "@/components/theme-provider";
 import { buildRootMetadata } from "@/lib/seo";
 import StructuredData from "@/components/StructuredData";
@@ -39,7 +38,7 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <Appbar />
-          <Providers>{children}</Providers>
+          {children}
         </ThemeProvider>
         <StructuredData />
         {gaId ? <GoogleAnalytics gaId={gaId} /> : null}
