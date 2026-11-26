@@ -7,8 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { signIn } from "next-auth/react";
-import Image from "next/image";
+import GmailButton from "@/components/GmailButton";
 import Link from "next/link";
 
 export default function Signup() {
@@ -24,18 +23,7 @@ export default function Signup() {
           </CardDescription>
         </CardHeader>
         <CardContent className="flex justify-center">
-          <button
-            onClick={async () => await signIn("google")}
-            className="flex gap-5 shadow-md px-8 py-2 rounded-lg"
-          >
-            <Image
-              src="/google-icon.svg"
-              width={20}
-              height={20}
-              alt="google-icon"
-            />
-            Sign up with Google
-          </button>
+          <GmailButton text="Sign up with Google" />
         </CardContent>
         <CardFooter className="flex justify-center">
             Already have an account? <Link href="/signin" className="ml-2 underline underline-offset-1 text-primary"> Signin</Link>

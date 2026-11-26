@@ -23,18 +23,6 @@ export default function Signin() {
           </CardDescription>
         </CardHeader>
         <CardContent className="flex justify-center">
-          {/* <button
-            onClick={async () => await signIn("google")}
-            className="flex gap-5 shadow-md px-8 py-2 rounded-lg"
-          >
-            <Image
-              src="/google-icon.svg"
-              width={20}
-              height={20}
-              alt="google-icon"
-            />
-            Sign in with Google
-          </button> */}
           <GmailButton text="Sign in with Google" />
         </CardContent>
         <CardFooter className="flex justify-center">
