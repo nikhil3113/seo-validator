@@ -48,18 +48,22 @@ interface HeadingAnalysisProps {
 }
 
 function IssueIcon({ severity }: { severity: string }) {
-  if (severity === "error") return <AlertTriangle className="w-4 h-4 text-destructive shrink-0" />;
-  if (severity === "warning") return <Info className="w-4 h-4 text-warning shrink-0" />;
-  return <CheckCircle2 className="w-4 h-4 text-success shrink-0" />;
+  if (severity === "error") {
+    return <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />;
+  }
+  if (severity === "warning") {
+    return <Info className="mt-0.5 h-4 w-4 shrink-0 text-warning" />;
+  }
+  return <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" />;
 }
 
 export default function HeadingAnalysis({ headings }: HeadingAnalysisProps) {
   const analysis: HeadingAnalysisResult = analyzeHeadings(headings);
 
   return (
-    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="space-y-5">
       {/* Heading Counts */}
-      <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+      <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
         {(["h1", "h2", "h3", "h4", "h5", "h6"] as const).map((tag) => {
           const Icon = TAG_ICONS[tag];
           const count = analysis.counts[tag] ?? 0;
@@ -67,13 +71,17 @@ export default function HeadingAnalysis({ headings }: HeadingAnalysisProps) {
             <div
               key={tag}
               className={cn(
-                "flex flex-col items-center gap-1 p-3 rounded-xl border text-center transition-all",
-                TAG_COLORS[tag]
+                "flex flex-col items-center gap-1 rounded-2xl border p-3 text-center transition-all",
+                count > 0
+                  ? TAG_COLORS[tag]
+                  : "border-border bg-muted/30 text-muted-foreground"
               )}
             >
-              <Icon className="w-5 h-5" />
-              <span className="text-lg font-bold leading-none">{count}</span>
-              <span className="text-[10px] font-semibold uppercase tracking-wider opacity-70">
+              <Icon className="h-5 w-5" />
+              <span className="text-lg font-extrabold leading-none tabular-nums">
+                {count}
+              </span>
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] opacity-70">
                 {tag}
               </span>
             </div>
@@ -84,23 +92,23 @@ export default function HeadingAnalysis({ headings }: HeadingAnalysisProps) {
       {/* Issues List */}
       <div className="space-y-2">
         {analysis.issues.map((issue, i) => {
-          const bgClass =
+          const toneClass =
             issue.severity === "error"
-              ? "bg-destructive/5 border-destructive/20"
+              ? "border-destructive/20 bg-destructive/5"
               : issue.severity === "warning"
-                ? "bg-warning/5 border-warning/20"
-                : "bg-success/5 border-success/20";
+                ? "border-warning/20 bg-warning/5"
+                : "border-success/20 bg-success/5";
 
           return (
             <div
-              key={i}
+              key={`${issue.severity}-${i}-${issue.message}`}
               className={cn(
-                "flex items-start gap-3 p-3 rounded-lg border text-sm",
-                bgClass
+                "flex items-start gap-3 rounded-2xl border p-3.5 text-sm",
+                toneClass
               )}
             >
               <IssueIcon severity={issue.severity} />
-              <span className="text-muted-foreground leading-relaxed">
+              <span className="leading-relaxed text-foreground/85">
                 {issue.message}
               </span>
             </div>
@@ -110,30 +118,40 @@ export default function HeadingAnalysis({ headings }: HeadingAnalysisProps) {
 
       {/* Heading Hierarchy Tree */}
       {headings.length > 0 && (
-        <div className="bg-muted/50 border border-border rounded-xl p-4">
-          <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3 flex items-center gap-2">
-            <ListTree className="w-3.5 h-3.5" />
-            Heading Hierarchy
-          </h4>
-          <ul className="space-y-0.5">
+        <div className="rounded-2xl border border-border bg-muted/40 p-4">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <h4 className="flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+              <ListTree className="h-3.5 w-3.5" />
+              Heading hierarchy
+            </h4>
+            <span className="rounded-full border border-border bg-card px-2.5 py-0.5 font-mono text-[10px] font-semibold text-muted-foreground">
+              {headings.length} {headings.length === 1 ? "heading" : "headings"}
+            </span>
+          </div>
+          <ul className="max-h-80 space-y-1 overflow-y-auto pr-2">
             {headings.map((h, i) => {
               const indent = TAG_INDENT[h.tag] ?? 0;
               return (
                 <li
-                  key={i}
-                  className="flex items-start gap-2 text-sm"
-                  style={{ paddingLeft: `${indent * 20}px` }}
+                  key={`${h.tag}-${i}-${h.text.slice(0, 16)}`}
+                  className="flex items-start gap-2 py-0.5 text-sm"
+                  style={{ paddingLeft: `${indent * 18}px` }}
                 >
                   <span
                     className={cn(
-                      "shrink-0 mt-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase border",
-                      TAG_COLORS[h.tag]
+                      "mt-0.5 shrink-0 rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase",
+                      TAG_COLORS[h.tag] ??
+                        "border-border bg-muted text-muted-foreground"
                     )}
                   >
                     {h.tag}
                   </span>
-                  <span className="text-muted-foreground break-all leading-snug">
-                    {h.text || <span className="italic text-muted-foreground/60">empty heading</span>}
+                  <span className="break-words leading-snug text-foreground/75">
+                    {h.text || (
+                      <span className="italic text-muted-foreground/60">
+                        empty heading
+                      </span>
+                    )}
                   </span>
                 </li>
               );

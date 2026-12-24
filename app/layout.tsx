@@ -1,6 +1,7 @@
 import localFont from "next/font/local";
 import "./globals.css";
 import Appbar from "@/components/Appbar";
+import Footer from "@/components/Footer";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import { buildRootMetadata } from "@/lib/seo";
@@ -37,8 +38,11 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <Appbar />
-          {children}
+          <div className="flex min-h-screen flex-col">
+            <Appbar />
+            <main className="flex-1">{children}</main>
+            <Footer />
+          </div>
         </ThemeProvider>
         <StructuredData />
         {gaId ? <GoogleAnalytics gaId={gaId} /> : null}

@@ -2,107 +2,144 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  :root {
+    --background: 44 38% 97%;
+    --foreground: 164 28% 8%;
+    --card: 0 0% 100%;
+    --card-foreground: 164 28% 8%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 164 28% 8%;
+    --primary: 225 84% 54%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 44 28% 92%;
+    --secondary-foreground: 164 25% 12%;
+    --muted: 44 25% 93%;
+    --muted-foreground: 164 9% 37%;
+    --accent: 44 28% 92%;
+    --accent-foreground: 164 25% 12%;
+    --destructive: 3 78% 52%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 43 19% 84%;
+    --input: 43 19% 76%;
+    --ring: 225 84% 54%;
+    --chart-1: 225 84% 54%;
+    --chart-2: 173 72% 32%;
+    --chart-3: 24 91% 50%;
+    --chart-4: 280 65% 60%;
+    --chart-5: 352 78% 50%;
+    --success: 154 65% 32%;
+    --success-foreground: 0 0% 100%;
+    --warning: 28 90% 38%;
+    --warning-foreground: 0 0% 100%;
+    --inverse: 165 31% 9%;
+    --inverse-foreground: 44 40% 96%;
+    --inverse-muted: 165 22% 14%;
+    --inverse-muted-foreground: 158 13% 73%;
+    --inverse-accent: 225 94% 72%;
+    --cat-teal: 173 72% 32%;
+    --cat-emerald: 154 65% 32%;
+    --cat-orange: 24 91% 46%;
+    --cat-rose: 352 78% 50%;
+    --cat-pink: 329 76% 56%;
+    --serp-title: 220 7% 14%;
+    --serp-url: 213 6% 34%;
+    --serp-link: 244 83% 38%;
+    --serp-text: 213 6% 34%;
+    --radius: 0.875rem;
+  }
+
+  .dark {
+    --background: 165 24% 6%;
+    --foreground: 44 30% 95%;
+    --card: 165 20% 8.5%;
+    --card-foreground: 44 30% 95%;
+    --popover: 165 20% 9%;
+    --popover-foreground: 44 30% 95%;
+    --primary: 225 95% 70%;
+    --primary-foreground: 165 28% 7%;
+    --secondary: 165 14% 14%;
+    --secondary-foreground: 44 30% 95%;
+    --muted: 165 14% 13%;
+    --muted-foreground: 158 10% 66%;
+    --accent: 165 14% 14%;
+    --accent-foreground: 44 30% 95%;
+    --destructive: 3 90% 68%;
+    --destructive-foreground: 165 28% 7%;
+    --border: 165 12% 18%;
+    --input: 165 12% 25%;
+    --ring: 225 95% 70%;
+    --chart-1: 225 95% 70%;
+    --chart-2: 173 68% 52%;
+    --chart-3: 26 94% 62%;
+    --chart-4: 280 70% 70%;
+    --chart-5: 352 92% 70%;
+    --success: 152 62% 54%;
+    --success-foreground: 165 28% 7%;
+    --warning: 38 94% 58%;
+    --warning-foreground: 165 28% 7%;
+    --inverse: 44 38% 94%;
+    --inverse-foreground: 165 31% 9%;
+    --inverse-muted: 44 26% 87%;
+    --inverse-muted-foreground: 164 11% 31%;
+    --inverse-accent: 225 84% 48%;
+    --cat-teal: 173 68% 52%;
+    --cat-emerald: 153 58% 52%;
+    --cat-orange: 26 94% 62%;
+    --cat-rose: 352 92% 70%;
+    --cat-pink: 329 86% 70%;
+    --serp-title: 213 22% 86%;
+    --serp-url: 213 12% 65%;
+    --serp-link: 217 92% 76%;
+    --serp-text: 213 9% 74%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+  }
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
   }
-}
 
-@layer base {
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 240 10% 3.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
-    --accent: 240 4.8% 95.9%;
-    --accent-foreground: 240 5.9% 10%;
-    --destructive: 0 72% 51%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 240 10% 3.9%;
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
-    --success: 142 71% 45%;
-    --success-foreground: 0 0% 100%;
-    --warning: 38 92% 50%;
-    --warning-foreground: 0 0% 100%;
-    --inverse: 222 47% 11%;
-    --inverse-foreground: 0 0% 100%;
-    --inverse-muted: 217 33% 17%;
-    --inverse-muted-foreground: 213 27% 84%;
-    --inverse-accent: 213 94% 68%;
-    --cat-teal: 174 84% 32%;
-    --cat-emerald: 160 84% 30%;
-    --cat-orange: 20 90% 48%;
-    --cat-rose: 347 77% 50%;
-    --cat-pink: 330 81% 60%;
-    --serp-title: 220 6% 13%;
-    --serp-url: 213 6% 32%;
-    --serp-link: 245 86% 36%;
-    --serp-text: 213 6% 32%;
-    --radius: 0.5rem;
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, hsl(var(--foreground) / 0.055) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(var(--foreground) / 0.055) 1px, transparent 1px);
+    background-size: 46px 46px;
   }
-  .dark {
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 240 10% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 240 10% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 217 91% 60%;
-    --primary-foreground: 240 5.9% 10%;
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 240 3.7% 15.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 91% 71%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 240 4.9% 83.9%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
-    --success: 142 69% 58%;
-    --warning: 43 96% 56%;
-    --inverse: 222 84% 5%;
-    --cat-teal: 172 66% 50%;
-    --cat-emerald: 158 64% 52%;
-    --cat-orange: 27 96% 61%;
-    --cat-rose: 351 95% 71%;
-    --cat-pink: 329 86% 70%;
-    --serp-title: 213 27% 84%;
-    --serp-url: 215 20% 65%;
-    --serp-link: 217 89% 76%;
-    --serp-text: 213 7% 76%;
+
+  .bg-grid-inverse {
+    background-image:
+      linear-gradient(to right, hsl(var(--inverse-foreground) / 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(var(--inverse-foreground) / 0.07) 1px, transparent 1px);
+    background-size: 38px 38px;
+  }
+
+  .bg-dot-grid {
+    background-image: radial-gradient(hsl(var(--foreground) / 0.16) 1px, transparent 1px);
+    background-size: 16px 16px;
   }
 }
 
-@layer base {
-  * {
-    @apply border-border;
-  }
-  body {
-    @apply bg-background text-foreground;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }

@@ -10,10 +10,18 @@ export const metadata: Metadata = buildPageMetadata({
   path: "/url-check",
 });
 
-export default async function Page() {
+interface UrlCheckPageProps {
+  searchParams: Promise<{ url?: string | string[] }>;
+}
+
+export default async function Page({ searchParams }: UrlCheckPageProps) {
+  const params = await searchParams;
+  const initialUrl =
+    typeof params.url === "string" ? params.url.trim().slice(0, 2048) : "";
+
   return (
-    <div className="mx-auto ">
-      <OnePageCheck generativeAi={generativeAi} />
+    <div className="mx-auto">
+      <OnePageCheck generativeAi={generativeAi} initialUrl={initialUrl} />
     </div>
   );
 }
